@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Suite - Greeting App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #ccc;
+        }
+        .test-result.pass {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        .test-result.fail {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        .test-summary {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        #testResults {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Greeting App Test Suite</h1>
+    <button onclick="runAllTests()">Run All Tests</button>
+    <button onclick="openApp()">Open App</button>
+    <div id="testResults"></div>
+
+    <script>
+        let testResults = [];
+        let passCount = 0;
+        let failCount = 0;
+
+        function logTest(testName, passed, message) {
+            testResults.push({ testName, passed, message });
+            if (passed) passCount++;
+            else failCount++;
+        }
+
+        function displayResults() {
+            const container = document.getElementById('testResults');
+            container.innerHTML = `
+                <div class="test-summary">
+                    Total Tests: ${testResults.length} | 
+                    Passed: <span style="color: green;">${passCount}</span> | 
+                    Failed: <span style="color: red;">${failCount}</span>
+                </div>
+            `;
+
+            testResults.forEach(result => {
+                const div = document.createElement('div');
+                div.className = `test-result ${result.passed ? 'pass' : 'fail'}`;
+                div.innerHTML = `
+                    <strong>${result.testName}</strong>: 
+                    ${result.passed ? '✓ PASS' : '✗ FAIL'} 
+                    ${result.message ? '<br>' + result.message : ''}
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function openApp() {
+            window.open('index.html', '_blank');
+        }
+
+        async function runAllTests() {
+            testResults = [];
+            passCount = 0;
+            failCount = 0;
+
+            // Test 1: Check if HTML elements exist
+            try {
+                const response = await fetch('index.html');
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                const hasLabel = html.includes('Enter Your Name');
+                const hasInput = doc.getElementById('nameInput') !== null;
+                const hasPlaceholder = html.includes('Type your name here');
+                const hasButton = doc.getElementById('greetButton') !== null;
+                const buttonText = doc.getElementById('greetButton')?.textContent.trim() === 'Greet';
+                
+                logTest('Test 1: HTML Structure - Label exists', hasLabel, hasLabel ? 'Label "Enter Your Name" found' : 'Label not found');
+                logTest('Test 2: HTML Structure - Input field exists', hasInput, hasInput ? 'Input field found' : 'Input field not found');
+                logTest('Test 3: HTML Structure - Input placeholder', hasPlaceholder, hasPlaceholder ? 'Placeholder "Type your name here" found' : 'Placeholder not found');
+                logTest('Test 4: HTML Structure - Button exists', hasButton, hasButton ? 'Button found' : 'Button not found');
+                logTest('Test 5: HTML Structure - Button text', buttonText, buttonText ? 'Button text "Greet" found' : 'Button text incorrect');
+            } catch (error) {
+                logTest('Test 1-5: HTML Structure', false, 'Error loading HTML: ' + error.message);
+            }
+
+            // Test 6-8: Check CSS file
+            try {
+                const cssResponse = await fetch('styles.css');
+                const css = await cssResponse.text();
+                
+                const hasCenteredStyles = css.includes('justify-content: center') || css.includes('text-align: center');
+                const hasAttractiveStyles = css.includes('border-radius') && css.includes('box-shadow');
+                const hasAnimationStyles = css.includes('@keyframes') || css.includes('animation');
+                
+                logTest('Test 6: CSS - Centered layout', hasCenteredStyles, hasCenteredStyles ? 'Centered styles found' : 'Centered styles not found');
+                logTest('Test 7: CSS - Attractive styling', hasAttractiveStyles, hasAttractiveStyles ? 'Attractive styles found' : 'Attractive styles not found');
+                logTest('Test 8: CSS - Animation styles', hasAnimationStyles, hasAnimationStyles ? 'Animation styles found' : 'Animation styles not found');
+            } catch (error) {
+                logTest('Test 6-8: CSS Styles', false, 'Error loading CSS: ' + error.message);
+            }
+
+            // Test 9-11: Check JavaScript files
+            try {
+                const appResponse = await fetch('app.js');
+                const appJs = await appResponse.text();
+                
+                const animResponse = await fetch('animations.js');
+                const animJs = await animResponse.text();
+                
+                const hasGreetingLogic = appJs.includes('Hello') && appJs.includes('greetingMessage');
+                const hasAnimationManager = animJs.includes('AnimationManager') || animJs.includes('playConfetti') || animJs.includes('playPartyPopper') || animJs.includes('playGlowingBurst');
+                const hasRandomSelection = animJs.includes('random') || animJs.includes('Math.random');
+                const hasClearLogic = animJs.includes('clearAnimations') || animJs.includes('innerHTML') || animJs.includes('clear');
+                
+                logTest('Test 9: JavaScript - Greeting functionality', hasGreetingLogic, hasGreetingLogic ? 'Greeting logic found' : 'Greeting logic not found');
+                logTest('Test 10: JavaScript - Animation manager exists', hasAnimationManager, hasAnimationManager ? 'Animation manager found' : 'Animation manager not found');
+                logTest('Test 11: JavaScript - Random animation selection', hasRandomSelection, hasRandomSelection ? 'Random selection logic found' : 'Random selection not found');
+                logTest('Test 12: JavaScript - Animation clearing logic', hasClearLogic, hasClearLogic ? 'Clear logic found' : 'Clear logic not found');
+            } catch (error) {
+                logTest('Test 9-12: JavaScript Logic', false, 'Error loading JavaScript: ' + error.message);
+            }
+
+            // Test 13-15: Check for three specific animations
+            try {
+                const animResponse = await fetch('animations.js');
+                const animJs = await animResponse.text();
+                
+                const hasConfetti = animJs.includes('playConfetti') || animJs.includes('confetti');
+                const hasPartyPopper = animJs.includes('playPartyPopper') || animJs.includes('party-popper') || animJs.includes('popper');
+                const hasGlowingBurst = animJs.includes('playGlowingBurst') || animJs.includes('glow-burst') || animJs.includes('glowing');
+                
+                logTest('Test 13: Animations - Confetti animation', hasConfetti, hasConfetti ? 'Confetti animation found' : 'Confetti animation not found');
+                logTest('Test 14: Animations - Party popper animation', hasPartyPopper, hasPartyPopper ? 'Party popper animation found' : 'Party popper animation not found');
+                logTest('Test 15: Animations - Glowing burst animation', hasGlowingBurst, hasGlowingBurst ? 'Glowing burst animation found' : 'Glowing burst animation not found');
+            } catch (error) {
+                logTest('Test 13-15: Animation Types', false, 'Error checking animations: ' + error.message);
+            }
+
+            // Test 16: Check CSS for animation keyframes
+            try {
+                const cssResponse = await fetch('styles.css');
+                const css = await cssResponse.text();
+                
+                const hasConfettiKeyframes = css.includes('confettiFall') || css.includes('confetti');
+                const hasPopperKeyframes = css.includes('popperBurst') || css.includes('popperParticle');
+                const hasGlowKeyframes = css.includes('glowBurst') || css.includes('glowParticle');
+                
+                const allKeyframesPresent = hasConfettiKeyframes && hasPopperKeyframes && hasGlowKeyframes;
+                logTest('Test 16: CSS Animations - All keyframes present', allKeyframesPresent, 
+                    allKeyframesPresent ? 'All animation keyframes found' : 
+                    `Missing: ${!hasConfettiKeyframes ? 'confetti ' : ''}${!hasPopperKeyframes ? 'popper ' : ''}${!hasGlowKeyframes ? 'glow ' : ''}`);
+            } catch (error) {
+                logTest('Test 16: CSS Keyframes', false, 'Error checking CSS: ' + error.message);
+            }
+
+            displayResults();
+        }
+
+        // Run tests on page load
+        window.addEventListener('load', () => {
+            setTimeout(runAllTests, 500);
+        });
+    </script>
+</body>
+</html>

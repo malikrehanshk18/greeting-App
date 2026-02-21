@@ -1,0 +1,22 @@
+{
+  "name": "greeting-app",
+  "version": "1.0.0",
+  "description": "Modern greeting web application with animations",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server . -p 8080 -o",
+    "test": "node test-runner.js",
+    "test-browser": "npx http-server . -p 8080"
+  },
+  "keywords": [
+    "greeting",
+    "animation",
+    "web-app"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^24.0.0",
+    "http-server": "^14.1.1"
+  }
+}
